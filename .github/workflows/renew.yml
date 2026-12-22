@@ -193,11 +193,18 @@ jobs:
             xdotool \
             scrot
 
-      - name: 🐍 安装 Python 依赖
+      - name: 🦊 安装并检查 Camoufox
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set -e
           python -m pip install --upgrade pip
           python -m pip install "camoufox[geoip]==0.5.4" browserforge
+          echo "📥 下载 Camoufox 浏览器本体..."
           python -m camoufox fetch
+          echo "🔍 Camoufox 版本及安装路径："
+          python -m camoufox version
+          python -m camoufox path
           python -c "from camoufox.sync_api import Camoufox; from browserforge.fingerprints import Screen; print('Camoufox import OK')"
 
       - name: 🚀 运行脚本
