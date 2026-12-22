@@ -41,7 +41,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install 'camoufox[geoip]==0.5.6' 'playwright==1.62.0' 'playwright-captcha==0.1.1' 'browserforge==1.2.4' aiohttp
           python -m camoufox fetch
+          echo 'Inspecting Camoufox installation...'
           python -m camoufox version
+          python -m camoufox path
+          BROWSER_ROOT="$HOME/.cache/camoufox/browsers"
+          if [ ! -d "$BROWSER_ROOT" ]; then
+            echo 'Browser cache directory missing'
+            exit 1
+          fi
+          find "$BROWSER_ROOT" -maxdepth 5 -type f \( -name firefox -o -name camoufox -o -name firefox-bin \) -printf '%p %m\n'
+          echo 'Installed browser directories:'
+          find "$BROWSER_ROOT" -maxdepth 3 -type d -print
           python -c 'from camoufox.async_api import AsyncCamoufox; from playwright_captcha import ClickSolver; print("Imports OK")'
 
       - name: Install and start GOST
