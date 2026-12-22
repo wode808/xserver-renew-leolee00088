@@ -185,27 +185,26 @@ jobs:
 
       - name: 🛠️ 安装系统依赖
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            google-chrome-stable \
-            xvfb \
-            x11-utils \
-            xdotool \
-            scrot
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb x11-utils fonts-noto-cjk
 
-      - name: 🦊 安装并检查 Camoufox
+      - name: 🦊 安装 Camoufox
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
           python -m pip install --upgrade pip
-          python -m pip install "camoufox[geoip]==0.5.4" browserforge
-          echo "📥 下载 Camoufox 浏览器本体..."
-          python -m camoufox fetch
-          echo "🔍 Camoufox 版本及安装路径："
-          python -m camoufox version
-          python -m camoufox path
+          python -m pip install 'camoufox[geoip]==0.5.4' 'playwright==1.60.0'
+          sudo $(which playwright) install-deps firefox
+          for attempt in 1 2 3; do
+            python -m camoufox fetch official/152.0.4-beta.28 || true
+            if python -c "from camoufox.pkgman import installed_verstr, launch_path; print(installed_verstr(), launch_path())"; then
+              break
+            fi
+            echo "⚠️ Camoufox 下载失败，第 ${attempt}/3 次"
+            sleep 10
+          done
           python -c "from camoufox.sync_api import Camoufox; from browserforge.fingerprints import Screen; print('Camoufox import OK')"
+          python -c "from camoufox.pkgman import installed_verstr, launch_path; print('Camoufox:', installed_verstr(), launch_path())"
 
       - name: 🚀 运行脚本
         env:
